@@ -1,0 +1,62 @@
+import json
+D=json.load(open('content.json'))
+def add(slug,signature,body,args,*steps):
+ name,_,params=signature.partition(' ')
+ methods=['__init__ '+params]+list(dict.fromkeys(step[0] for step in steps))
+ code='class '+name+':\n'
+ for method in methods:
+  m,*a=method.split()
+  code+='    def '+m+'('+', '.join(['self']+a)+'):\n        pass\n\n'
+ D[slug]=dict(body=body+'\n\nImplement the class below. The Tests tab shows constructor arguments, method calls and expected return values in order.',code=code,design=name,tags=['Design'],tests=[[[args,[[s.split()[0],v] for s,v,r in steps]],[r for s,v,r in steps]]])
+add('min-stack','MinStack','Support push, pop, top and minimum in constant time on a stack. Queries and pops only occur when nonempty.',[],('push val',[3],None),('push val',[-2],None),('getMin',[],-2),('pop',[],None),('top',[],3),('getMin',[],3))
+for suffix,name in [('immutable','NumArray'),('mutable','NumArray')]:
+ add('range-sum-query-'+suffix,name+' nums','Return the sum between inclusive zero-based endpoints.'+(' An update replaces one element.' if suffix=='mutable' else ''),[[1,-2,3]],('sumRange left right',[0,2],2),*([('update index val',[1,4],None),('sumRange left right',[1,2],7)] if suffix=='mutable' else []))
+add('range-sum-query-2d-immutable','NumMatrix matrix','Sum an inclusive rectangle from its upper left to lower right corner.',[[[1,2],[3,4]]],('sumRegion row1 col1 row2 col2',[0,1,1,1],6))
+for i,n in enumerate(['MyCalendar','MyCalendarTwo','MyCalendarThree']):
+ add('my-calendar-'+'i'*(i+1),n,['Accept a half-open booking only if it overlaps no existing event.','Reject bookings that create a triple overlap.','After each half-open booking return maximum simultaneous events.'][i],[],*[('book startTime endTime',[j,10],j if i==2 else j<=i+1) for j in range(1,4)])
+add('online-stock-span','StockSpanner','Return the length of the longest consecutive suffix of prices at most today’s price, including today.',[],*[('next price',[x],y) for x,y in zip([8,4,3,6],[1,1,1,3])])
+for i in range(2):
+ add(['implement-queue-using-stacks','implement-stack-using-queues'][i],['MyQueue','MyStack'][i],['Build a FIFO queue using only two stacks.','Build a LIFO stack using only queues.'][i],[],('push x',[1],None),('push x',[2],None),(['peek','top'][i],[],i+1),('pop',[],i+1),('empty',[],False))
+add('design-circular-queue','MyCircularQueue k','Create a fixed-capacity circular queue. Return success for changes and -1 for empty reads.',[1],('isEmpty',[],True),('enQueue value',[7],True),('Front',[],7),('Rear',[],7),('isFull',[],True),('deQueue',[],True))
+add('design-circular-deque','MyCircularDeque k','Build a bounded double-ended queue. Return success for changes and -1 for empty reads.',[2],('isEmpty',[],True),('insertFront value',[2],True),('insertLast value',[4],True),('getFront',[],2),('getRear',[],4),('isFull',[],True),('deleteFront',[],True),('deleteLast',[],True))
+add('number-of-recent-calls','RecentCounter','Count increasing timestamps in the inclusive window [t-3000,t].',[],('ping t',[1],1),('ping t',[3001],2),('ping t',[3002],2))
+add('moving-average-from-data-stream','MovingAverage size','Return the mean of the last size values or all values if fewer exist.',[2],('next val',[3],3),('next val',[6],4.5),('next val',[8],7))
+add('kth-largest-element-in-a-stream','KthLargest k nums','Insert each value and report the kth largest, counting duplicates.',[2,[2,4]],('add val',[5],4),('add val',[5],5))
+add('smallest-number-in-infinite-set','SmallestInfiniteSet','Start with all positive integers. Remove and return the smallest, or put a number back.',[],('popSmallest',[],1),('popSmallest',[],2),('addBack num',[1],None),('popSmallest',[],1))
+add('find-median-from-data-stream','MedianFinder','Support inserting numbers and finding the median. Average the two middle values for even lengths.',[],('addNum num',[3],None),('addNum num',[2],None),('findMedian',[],2.5))
+add('implement-trie-prefix-tree','Trie','Store lowercase words. Test full membership and whether any word starts with a prefix.',[],('insert word',['cat'],None),('search word',['ca'],False),('startsWith prefix',['ca'],True),('search word',['cat'],True))
+add('design-add-and-search-words-data-structure','WordDictionary','Insert lowercase words and match entire queries where a dot matches one character.',[],('addWord word',['cat'],None),('search word',['.at'],True),('search word',['ca'],False))
+add('map-sum-pairs','MapSum','Insert or overwrite string keys. Sum values whose keys begin with the query.',[],('insert key val',['car',2],None),('insert key val',['cat',4],None),('sum prefix',['ca'],6))
+add('range-module','RangeModule','Add or remove half-open real intervals. Report whether an entire query interval is tracked.',[],('addRange left right',[1,8],None),('removeRange left right',[4,6],None),('queryRange left right',[3,5],False),('queryRange left right',[1,4],True))
+add('booking-concert-tickets-in-groups','BookMyShow n m','Allocate k seats through maxRow inclusive, earliest seats first. Gather requires contiguous seats in a row and returns [row, firstSeat] or []. Scatter permits separate seats and returns success.',[2,4],('gather k maxRow',[3,0],[0,0]),('scatter k maxRow',[5,1],True),('gather k maxRow',[1,1],[]))
+for kind in ('LRU','LFU'):
+ add(kind.lower()+'-cache',kind+'Cache capacity','Get a key or -1. Put inserts or updates. At capacity evict the least '+('recently used' if kind=='LRU' else 'frequently used, breaking ties by oldest access')+' key. Target constant average time.',[2],('put key value',[1,3],None),('put key value',[2,5],None),('get key',[1],3),('put key value',[3,9],None),('get key',[2],-1))
+add('time-based-key-value-store','TimeMap','Set values at increasing timestamps. Get the latest at or before a timestamp or an empty string.',[],('set key value timestamp',['x','a',3],None),('get key timestamp',['x',2],''),('get key timestamp',['x',5],'a'))
+add('design-hashmap','MyHashMap','Map nonnegative integer keys to nonnegative values without a built-in hash table. Return -1 for missing keys.',[],('put key value',[1,3],None),('get key',[1],3),('remove key',[1],None),('get key',[1],-1))
+add('design-twitter','Twitter','Return the ten latest tweet IDs from the user and accounts they follow, newest first.',[],('postTweet userId tweetId',[1,8],None),('follow followerId followeeId',[2,1],None),('getNewsFeed userId',[2],[8]),('unfollow followerId followeeId',[2,1],None),('getNewsFeed userId',[2],[]))
+add('design-browser-history','BrowserHistory homepage','Navigate up to the requested steps and return the resulting URL. Visiting a new page clears forward history.',['home'],('visit url',['next'],None),('back steps',[3],'home'),('forward steps',[1],'next'))
+add('design-underground-system','UndergroundSystem','Track check-ins and check-outs by rider ID. Report mean completed trip duration between ordered stations.',[],('checkIn id stationName t',[1,'A',1],None),('checkOut id stationName t',[1,'B',5],None),('getAverageTime startStation endStation',['A','B'],4))
+add('snapshot-array','SnapshotArray length','Start with zeros. Set values, take snapshots numbered from zero and read an index from an earlier snapshot.',[3],('set index val',[1,8],None),('snap',[],0),('set index val',[1,3],None),('get index snap_id',[1,0],8))
+add('all-oone-data-structure','AllOne','Increment and decrement string counts. Remove zero counts. Return any minimum or maximum key, or empty string when empty. Target constant time.',[],('inc key',['a'],None),('inc key',['b'],None),('inc key',['a'],None),('getMaxKey',[],'a'),('getMinKey',[],'b'),('dec key',['a'],None))
+add('design-skiplist','Skiplist','Implement a skip list with duplicates. Search for membership and erase one occurrence, reporting success.',[],('add num',[3],None),('search target',[3],True),('erase num',[3],True),('search target',[3],False))
+for i in range(2):
+ add('insert-delete-getrandom-o1'+('-duplicates-allowed' if i else ''),['RandomizedSet','RandomizedCollection'][i],'Store integers '+('with duplicates' if i else 'without duplicates')+'. Insert reports whether the value was absent. Remove reports success. Sample a uniformly random element in expected constant time.',[],('insert val',[8],True),('getRandom',[],8),('insert val',[8],False),('remove val',[8],True),('remove val',[8],bool(i)))
+json.dump(D,open('content.json','w'))
+for i in range(2):
+ add('binary-search-tree-iterator'+('-ii' if i else ''),'BSTIterator root','Iterate a binary search tree in sorted order. Start before the first node.'+(' Allow moving backward too.' if i else ''),[[2,1,3]],('hasNext',[],True),('next',[],1),('next',[],2),*([('hasPrev',[],True),('prev',[],1)] if i else []))
+def task(slug,sig,body,args,out):
+ D[slug]=dict(body=body+'\n\nExample arguments\n'+json.dumps(args)+'\nExpected\n'+json.dumps(out),code='class Solution:\n    def '+sig+':\n        pass',tests=[[args,out]],tags=['Practice'])
+task('find-in-mountain-array','findInMountainArray(self, target, mountain_arr: MountainArray)','Find the smallest index of target or -1 in a strictly rising then falling array. Use length() and get(index), at most 100 reads.',[2,[1,2,4,2]],1)
+task('linked-list-cycle-ii','detectCycle(self, head: Optional[ListNode])','Return the node where the cycle begins or None. The second test argument is the tail connection index, -1 if acyclic. Output is serialized as the entry index.',[[1,2,3],1],1)
+task('copy-list-with-random-pointer','copyRandomList(self, head: Optional[Node])','Deep-copy every node, preserving next and random pointers. Each pair encodes value and random target index or null.',[[[5,1],[7,None]]],[[5,1],[7,None]])
+task('all-nodes-distance-k-in-binary-tree','distanceK(self, root: TreeNode, target: TreeNode, k: int)','For a tree of distinct values return all values exactly k edges from target. The second input identifies a node by value.',[[3,5,1,6,2],5,1],[3,6,2])
+task('lowest-common-ancestor-of-a-binary-search-tree','lowestCommonAncestor(self, root: TreeNode, p: TreeNode, q: TreeNode)','Return the deepest ancestor shared by two existing nodes in a BST with unique keys. A node can be its own ancestor. Inputs and output identify nodes by value.',[[4,2,6,1,3],1,3],2)
+task('unique-binary-search-trees-ii','generateTrees(self, n: int)','Return every distinct BST containing 1 through n once each. 1 ≤ n ≤ 8.',[2],[[1,None,2],[2,1]])
+task('construct-quad-tree','construct(self, grid: List[List[int]])','Compress a square binary grid of power-of-two width. Uniform regions become leaf nodes. Split others into four quadrants. Return Node(val,isLeaf,topLeft,topRight,bottomLeft,bottomRight). Tests expand the result to a grid.',[[[0,1],[1,0]]],[[0,1],[1,0]])
+task('super-pow','superPow(self, a: int, b: List[int])','Compute a raised to the exponent represented by decimal digits b, modulo 1337. a is positive and b has up to 2000 digits.',[2,[1,0]],1024)
+task('clone-graph','cloneGraph(self, node: Optional[Node])','Return a deep copy of a connected undirected graph of at most 100 vertices. Neighbors are encoded by 1-based adjacency lists. Empty graph uses None.',[[[2,3],[1],[1]]],[[2,3],[1],[1]])
+task('count-paths-that-can-arrive-at-destination','countPaths(self, n: int, roads: List[List[int]])','Count shortest routes from 0 to n−1 modulo 1000000007. Each road gives two endpoints and a positive travel time. Roads are bidirectional, n ≤ 200.',[3,[[0,1,1],[1,2,1],[0,2,2]]],2)
+task('process-queries-on-a-permutation-with-key','processQueries(self, queries: List[int], m: int)','Start with 1 through m in order. For each query report the zero-based position of that number, then move it to the front. All queries lie in [1,m].',[[3,1,2,1],5],[2,1,2,1])
+D['serialize-and-deserialize-binary-tree']=dict(body='Encode a binary tree as a string and decode it into a structurally equivalent tree. Local tests check round trips on level-order arrays.',code='class Codec:\n    def serialize(self, root):\n        pass\n\n    def deserialize(self, data):\n        pass',design='Codec',tests=[[[[1,2,3,None,5]],[1,2,3,None,5]]],tags=['Design'])
+for s,a,b in [('reverse-bits',[1],2147483648),('number-of-islands',[[['1','0'],['0','1']]],2),('combination-sum-ii',[[1,1,2],2],[[1,1],[2]]),('count-square-submatrices-with-all-ones',[[[1,1],[1,1]]],5),('create-sorted-array-through-instructions',[[1,5,6,2]],1),('largest-color-value-in-a-directed-graph',['aba',[[0,1],[1,2]]],2)]:D[s]['tests']=[[a,b]]
+json.dump(D,open('content.json','w'))

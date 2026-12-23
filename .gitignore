@@ -1,0 +1,6 @@
+node_modules/
+dist/
+public/vs/
+public/py/
+__pycache__/
+.DS_Store
